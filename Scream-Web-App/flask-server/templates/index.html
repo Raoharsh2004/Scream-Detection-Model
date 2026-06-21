@@ -1,0 +1,220 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scream Detection System</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#0f172a,#1e293b);
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:700px;
+    background:white;
+    border-radius:25px;
+    padding:50px;
+    text-align:center;
+    box-shadow:0 15px 40px rgba(0,0,0,0.25);
+}
+
+h1{
+    font-size:3rem;
+    margin-bottom:15px;
+    color:#0f172a;
+}
+
+.subtitle{
+    font-size:1.2rem;
+    color:#64748b;
+    margin-bottom:35px;
+}
+
+.upload-box{
+    border:3px dashed #3b82f6;
+    border-radius:20px;
+    padding:40px;
+    margin-bottom:25px;
+    background:#eff6ff;
+}
+
+input[type="file"]{
+    font-size:1.2rem;
+    padding:15px;
+    width:100%;
+}
+
+button{
+    margin-top:25px;
+    padding:18px 40px;
+    font-size:1.3rem;
+    border:none;
+    border-radius:12px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+    font-weight:bold;
+}
+
+button:hover{
+    background:#1d4ed8;
+    transform:translateY(-2px);
+}
+
+#result{
+    margin-top:35px;
+    font-size:2rem;
+    font-weight:bold;
+}
+
+.high{
+    color:red;
+}
+
+.medium{
+    color:orange;
+}
+
+.safe{
+    color:green;
+}
+
+.loader{
+    display:none;
+    margin-top:25px;
+    font-size:1.3rem;
+    color:#2563eb;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🎤 Scream Detection System</h1>
+
+    <p class="subtitle">
+        Upload an audio file and let AI determine the risk level.
+    </p>
+
+    <form id="uploadForm">
+
+        <div class="upload-box">
+            <input type="file" id="audioFile" accept=".wav">
+        </div>
+
+        <button type="submit">
+            Analyze Audio
+        </button>
+
+    </form>
+
+    <div class="loader" id="loader">
+        ⏳ Processing Audio...
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+document.getElementById("uploadForm")
+.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const file =
+    document.getElementById("audioFile").files[0];
+
+    if(!file){
+        alert("Please select a WAV file");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const resultDiv =
+    document.getElementById("result");
+
+    const loader =
+    document.getElementById("loader");
+
+    resultDiv.innerHTML = "";
+    loader.style.display = "block";
+
+    try{
+
+        const response = await fetch(
+            "/members",
+            {
+                method:"POST",
+                body:formData
+            }
+        );
+
+        const data = await response.json();
+
+        loader.style.display = "none";
+
+        if(data.is_scream === "High"){
+
+            resultDiv.className = "high";
+            resultDiv.innerHTML =
+            "🚨 HIGH RISK SCREAM DETECTED";
+
+        }
+        else if(data.is_scream === "Medium"){
+
+            resultDiv.className = "medium";
+            resultDiv.innerHTML =
+            "⚠️ MEDIUM RISK DETECTED";
+
+        }
+        else{
+
+            resultDiv.className = "safe";
+            resultDiv.innerHTML =
+            "✅ SAFE - No Scream Detected";
+
+        }
+
+    }
+    catch(error){
+
+        loader.style.display = "none";
+
+        resultDiv.className = "medium";
+        resultDiv.innerHTML =
+        "❌ Error Processing File";
+
+        console.error(error);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
+```
